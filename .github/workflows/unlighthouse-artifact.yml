@@ -1,0 +1,79 @@
+name: Unlighthouse artifact pilot
+on: pull_request
+permissions: {}
+concurrency:
+  group: unlighthouse-artifact-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+env:
+  PR: ${{ github.event.pull_request.number }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+  BASE: ${{ github.event.pull_request.base.sha }}
+jobs:
+  scan:
+    if: >-
+      github.repository == 'harlan-zw/nuxt-og-image-playground' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'test/unlighthouse-artifact' &&
+      github.actor == 'harlan-zw'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      deployments: read
+      pull-requests: read
+    outputs:
+      payload: ${{ steps.report.outputs.payload }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: .github/artifact
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: harlan-zw/unlighthouse
+          ref: d6f75eedc3d3fc08e93f361d8eb8f369c8c71df6
+          path: engine
+          sparse-checkout: packages/github-action
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Prepare the pinned Unlighthouse HTML auditor
+        run: |
+          cp .github/artifact/* engine/packages/github-action/runtime/
+          cd engine/packages/github-action/runtime
+          cp ../src/html*.ts .
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test report.test.ts
+      - name: Compare both Vercel deployments
+        id: report
+        working-directory: engine/packages/github-action/runtime
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scan.ts
+
+  publish:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Publish the HTML report on this revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAYLOAD: ${{ needs.scan.outputs.payload }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR"
+          gh api "$endpoint" | jq -e --arg head "$HEAD_SHA" --arg base "$BASE" \
+            '.state == "open" and .head.sha == $head and .base.sha == $base' >/dev/null
+          jq -e --arg head "$HEAD_SHA" '.commit_oid == $head and .type == "embedded_html" and (.body | startswith("<!doctype html>"))' <<< "$PAYLOAD" >/dev/null
+          printf '%s' "$PAYLOAD" | gh api "$endpoint/artifacts/Unlighthouse" --method PUT \
+            -H 'X-GitHub-Api-Version: 2026-03-10' --input - > response.json
+          jq -e --arg head "$HEAD_SHA" '.commit_oid == $head and .type == "embedded_html" and (.number > 0)' response.json
+          jq -r '.number, .commit_oid' response.json
+          jq -j .body response.json | sha256sum
+          jq -j .body <<< "$PAYLOAD" | cmp - <(jq -j .body response.json)
