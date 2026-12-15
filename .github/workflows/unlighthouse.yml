@@ -16,25 +16,7 @@ jobs:
       deployments: read
       pull-requests: read
       contents: read
-    outputs:
-      report: ${{ steps.check.outputs.html-report }}
     steps:
-      - uses: harlan-zw/unlighthouse/packages/github-action@cfb5cdce73ac84286be9b42457539bc6eddc84a0
-        id: check
+      - uses: harlan-zw/unlighthouse/packages/github-action@3e522c4b21d2293705797c27be36158e7391eeb1
         with:
           baseline: auto
-  comment:
-    needs: preview
-    # The installed App owns comments. Set UNLIGHTHOUSE_PUBLISHER to action after uninstalling it.
-    if: vars.UNLIGHTHOUSE_PUBLISHER == 'action' && needs.preview.outputs.report != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    concurrency:
-      group: unlighthouse-${{ github.event.deployment.environment }}-${{ github.event.deployment.ref }}
-    permissions:
-      pull-requests: write
-      contents: read
-    steps:
-      - uses: harlan-zw/unlighthouse/packages/github-action/comment@cfb5cdce73ac84286be9b42457539bc6eddc84a0
-        with:
-          report: ${{ needs.preview.outputs.report }}
