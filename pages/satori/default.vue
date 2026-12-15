@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 useHead({
-  title: 'Hello World',
+  title: 'Unlighthouse preview example',
   titleTemplate: '%s %separator %siteName',
   templateParams: {
     separator: '-',
