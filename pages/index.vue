@@ -8,6 +8,7 @@ definePageMeta({
 })
 
 useServerSeoMeta({
+  title: 'Home & //<"With Encoding">\\\\',
   ogTitle: 'Home & //<"With Encoding">\\\\',
 })
 
