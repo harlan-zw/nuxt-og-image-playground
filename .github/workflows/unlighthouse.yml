@@ -25,7 +25,8 @@ jobs:
           baseline: auto
   comment:
     needs: preview
-    if: needs.preview.outputs.report != ''
+    # The installed App owns comments. Set UNLIGHTHOUSE_PUBLISHER to action after uninstalling it.
+    if: vars.UNLIGHTHOUSE_PUBLISHER == 'action' && needs.preview.outputs.report != ''
     runs-on: ubuntu-latest
     timeout-minutes: 2
     concurrency:
