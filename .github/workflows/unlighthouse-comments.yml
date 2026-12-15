@@ -10,8 +10,8 @@ jobs:
       github.event.client_payload.environment == 'preview' &&
       github.event.client_payload.project.name == 'nuxt-og-image-playground' &&
       (github.event.client_payload.git.ref == 'test/unlighthouse-dispatch' ||
-       github.event.client_payload.git.ref == 'test/unlighthouse-comment-f' ||
-       github.event.client_payload.git.ref == 'refs/heads/test/unlighthouse-comment-f' ||
+       github.event.client_payload.git.ref == 'test/unlighthouse-multi' ||
+       github.event.client_payload.git.ref == 'refs/heads/test/unlighthouse-multi' ||
        github.event.client_payload.git.ref == 'refs/heads/test/unlighthouse-dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -22,7 +22,7 @@ jobs:
     outputs:
       report: ${{ steps.check.outputs.html-report }}
     steps:
-      - uses: harlan-zw/unlighthouse/packages/github-action@2d30e05352a83cc688c9b2ffe9c5779a9a1f494d
+      - uses: harlan-zw/unlighthouse/packages/github-action@d6f75eedc3d3fc08e93f361d8eb8f369c8c71df6
         id: check
         with:
           baseline: auto
@@ -40,6 +40,6 @@ jobs:
       pull-requests: write
       contents: read
     steps:
-      - uses: harlan-zw/unlighthouse/packages/github-action/comment@2d30e05352a83cc688c9b2ffe9c5779a9a1f494d
+      - uses: harlan-zw/unlighthouse/packages/github-action/comment@d6f75eedc3d3fc08e93f361d8eb8f369c8c71df6
         with:
           report: ${{ needs.preview.outputs.report }}

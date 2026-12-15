@@ -18,7 +18,7 @@ jobs:
       pull-requests: read
       contents: read
     steps:
-      - uses: harlan-zw/unlighthouse/packages/github-action@2d30e05352a83cc688c9b2ffe9c5779a9a1f494d
+      - uses: harlan-zw/unlighthouse/packages/github-action@d6f75eedc3d3fc08e93f361d8eb8f369c8c71df6
         with:
           baseline: auto
           paths: /
