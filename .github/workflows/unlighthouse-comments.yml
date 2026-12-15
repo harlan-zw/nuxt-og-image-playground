@@ -1,0 +1,41 @@
+name: Unlighthouse comments
+on:
+  repository_dispatch:
+    types: [vercel.deployment.success]
+permissions: {}
+jobs:
+  preview:
+    if: >-
+      github.event.client_payload.environment == 'preview' &&
+      github.event.client_payload.project.name == 'nuxt-og-image-playground' &&
+      (github.event.client_payload.git.ref == 'test/unlighthouse-dispatch' ||
+       github.event.client_payload.git.ref == 'refs/heads/test/unlighthouse-dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      deployments: read
+      pull-requests: read
+      contents: read
+    outputs:
+      report: ${{ steps.check.outputs.html-report }}
+    steps:
+      - uses: harlan-zw/unlighthouse/packages/github-action@3e522c4b21d2293705797c27be36158e7391eeb1
+        id: check
+        with:
+          baseline: auto
+          paths: /satori/default
+  comment:
+    needs: preview
+    if: needs.preview.outputs.report != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    concurrency:
+      group: unlighthouse-dispatch-pilot
+    permissions:
+      deployments: read
+      pull-requests: write
+      contents: read
+    steps:
+      - uses: harlan-zw/unlighthouse/packages/github-action/comment@3e522c4b21d2293705797c27be36158e7391eeb1
+        with:
+          report: ${{ needs.preview.outputs.report }}
