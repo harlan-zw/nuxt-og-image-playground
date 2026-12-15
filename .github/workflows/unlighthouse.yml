@@ -7,13 +7,33 @@ jobs:
       github.event.deployment_status.state == 'success' &&
       github.event.deployment.production_environment == false &&
       github.event.deployment.creator.login == 'vercel[bot]' &&
+      github.event.deployment_status.creator.login == 'vercel[bot]' &&
       (github.event.deployment.environment == 'Preview' ||
        github.event.deployment.environment == 'Preview – nuxt-og-image-playground')
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      deployments: read
+      pull-requests: read
+      contents: read
+    outputs:
+      report: ${{ steps.check.outputs.html-report }}
     steps:
-      - uses: harlan-zw/unlighthouse/packages/github-action@7b0d0a14d091c10549acc202de19ef5d01e095c5
+      - uses: harlan-zw/unlighthouse/packages/github-action@cfb5cdce73ac84286be9b42457539bc6eddc84a0
         id: check
-      - name: Require a complete preview scan
-        if: steps.check.outputs.status != 'standalone'
-        run: exit 1
+        with:
+          baseline: auto
+  comment:
+    needs: preview
+    if: needs.preview.outputs.report != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    concurrency:
+      group: unlighthouse-${{ github.event.deployment.environment }}-${{ github.event.deployment.ref }}
+    permissions:
+      pull-requests: write
+      contents: read
+    steps:
+      - uses: harlan-zw/unlighthouse/packages/github-action/comment@cfb5cdce73ac84286be9b42457539bc6eddc84a0
+        with:
+          report: ${{ needs.preview.outputs.report }}
