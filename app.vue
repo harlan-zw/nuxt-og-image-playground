@@ -10,11 +10,11 @@
       <ColorModeButton />
     </UContainer>
   </header>
-  <section class="min-h-full h-full flex-grow">
+  <main class="min-h-full h-full flex-grow">
     <UContainer class="mt-4">
       <NuxtPage />
     </UContainer>
-  </section>
+  </main>
   <footer class="text-sm text-gray-700 flex justify-center items-center py-5">
     Made by <UAvatar src="https://avatars.githubusercontent.com/u/5326365?v=4" size="xs" class="w-5 h-5 mx-1" /> Harlan Wilton
   </footer>

@@ -58,7 +58,6 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      viewport: 'width=980',
       style: [
         {
           innerHTML: 'body { font-family: \'Inter\', sans-serif; }',
