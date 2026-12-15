@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: harlan-zw/unlighthouse/packages/github-action@848d4ed5d1f1e7b7ae73cb1b210e3421ad35ab7d
+      - uses: harlan-zw/unlighthouse/packages/github-action@7b0d0a14d091c10549acc202de19ef5d01e095c5
         id: check
       - name: Require a complete preview scan
         if: steps.check.outputs.status != 'standalone'
