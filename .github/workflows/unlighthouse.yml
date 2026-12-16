@@ -3,7 +3,7 @@ on: deployment_status
 permissions: {}
 jobs:
   preview:
-    name: Unlighthouse · /
+    name: Unlighthouse routes
     if: >-
       github.event.deployment_status.state == 'success' &&
       github.event.deployment.production_environment == false &&
@@ -18,7 +18,6 @@ jobs:
       pull-requests: read
       contents: read
     steps:
-      - uses: harlan-zw/unlighthouse/packages/github-action@d6f75eedc3d3fc08e93f361d8eb8f369c8c71df6
+      - uses: harlan-zw/unlighthouse/packages/github-action@0d94c89a592dc8d885b8e4bd82db6c2f2cce2f41
         with:
           baseline: auto
-          paths: /
