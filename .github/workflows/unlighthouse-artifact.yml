@@ -23,6 +23,7 @@ jobs:
       pull-requests: read
     outputs:
       payload: ${{ steps.report.outputs.payload }}
+      results: ${{ steps.report.outputs.results }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -59,9 +60,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
+      contents: read
       pull-requests: write
     steps:
       - name: Publish the HTML report on this revision
+        id: artifact
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           PAYLOAD: ${{ needs.scan.outputs.payload }}
@@ -77,3 +81,37 @@ jobs:
           jq -r '.number, .commit_oid' response.json
           jq -j .body response.json | sha256sum
           jq -j .body <<< "$PAYLOAD" | cmp - <(jq -j .body response.json)
+          echo "number=$(jq -r .number response.json)" >> "$GITHUB_OUTPUT"
+
+      # Only run the pinned publisher in the write job. Never check out the PR here.
+      - uses: actions/checkout@v7
+        with:
+          repository: harlan-zw/unlighthouse
+          ref: d6f75eedc3d3fc08e93f361d8eb8f369c8c71df6
+          sparse-checkout: packages/github-action/src
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Update the Unlighthouse comment
+        working-directory: packages/github-action/src
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPORT: ${{ needs.scan.outputs.results }}
+          ARTIFACT: ${{ steps.artifact.outcome == 'success' && steps.artifact.outputs.number || '' }}
+        run: |
+          node --input-type=module <<'JS'
+          import { updateComment } from './comment.ts'
+          import { githubRequest } from './html-github.ts'
+
+          const { GITHUB_REPOSITORY: repository, PR, HEAD_SHA, BASE, GITHUB_RUN_ID: run, ARTIFACT } = process.env
+          const ctx = { repository, number: Number(PR), sha: HEAD_SHA, base: BASE, run, project: 'nuxt-og-image-playground' }
+          const request = githubRequest(repository, process.env.GITHUB_TOKEN)
+          const help = 'https://docs.github.com/en/pull-requests/reference/pull-request-artifacts'
+          const link = /^[1-9]\d*$/.test(ARTIFACT)
+            ? `\n\n**[View report](https://github.com/${repository}/pull/${PR}/artifacts/${ARTIFACT})** &nbsp;·&nbsp; [Enable PR artifacts](${help})`
+            : ''
+          await updateComment(ctx, process.env.REPORT, (path, method, body) =>
+            request(path, method, body ? body + link : undefined))
+          JS

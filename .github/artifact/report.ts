@@ -83,7 +83,7 @@ export function render(ctx: Context, base: Page[], preview: Page[]) {
     const match = `main${status}${category}`
     return `${match} .row.${r.group}.${r.category}{display:block}${match} .empty{display:none}`
   }))].join('')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unlighthouse · ${title} · #${ctx.pr}</title><style>${css}.row{display:none}${rules}</style></head>
 <body><main><header><strong>${mark()}Unlighthouse</strong><span>nuxt-og-image-playground <b>#${ctx.pr}</b></span></header>
 <section class="headline"><div><h1>${title}</h1><div class="context">${glyph('mobile')}Mobile HTML <i>·</i> ${report.complete} of ${report.total} routes compared</div></div>
@@ -96,4 +96,5 @@ export function render(ctx: Context, base: Page[], preview: Page[]) {
 <p>Unlighthouse compares the HTML returned by both deployments before JavaScript runs. It does not measure page speed.</p>
 <p>New issues passed on the base and failed on the preview. Existing issues failed on both. Uncompared checks lack an applicable result on one or both versions.</p>
 <p>Base <code>${ctx.base}</code><br>Preview <code>${ctx.head}</code></p></details></footer></main></body></html>`
+  return { html, report }
 }
