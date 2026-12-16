@@ -1,11 +1,6 @@
 <script lang="ts" setup>
 useHead({
-  title: 'Hello World',
-  titleTemplate: '%s %separator %siteName',
-  templateParams: {
-    separator: '-',
-    siteName: 'Harlan Wilton'
-  }
+  meta: [{ name: "viewport", content: "width=980" }],
 })
 </script>
 <template>
