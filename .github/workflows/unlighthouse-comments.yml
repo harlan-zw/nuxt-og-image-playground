@@ -12,6 +12,8 @@ jobs:
       (github.event.client_payload.git.ref == 'test/unlighthouse-dispatch' ||
        github.event.client_payload.git.ref == 'test/unlighthouse-multi' ||
        github.event.client_payload.git.ref == 'test/unlighthouse-auto' ||
+       github.event.client_payload.git.ref == 'test/unlighthouse-coverage' ||
+       github.event.client_payload.git.ref == 'refs/heads/test/unlighthouse-coverage' ||
        github.event.client_payload.git.ref == 'refs/heads/test/unlighthouse-auto' ||
        github.event.client_payload.git.ref == 'refs/heads/test/unlighthouse-multi' ||
        github.event.client_payload.git.ref == 'refs/heads/test/unlighthouse-dispatch')
@@ -24,7 +26,7 @@ jobs:
     outputs:
       report: ${{ steps.check.outputs.html-report }}
     steps:
-      - uses: harlan-zw/unlighthouse/packages/github-action@548b1ece382a678d56de42ee5222edcd90f18d6f
+      - uses: harlan-zw/unlighthouse/packages/github-action@7122f8097a11643c0c54726eb9437fddf9e71ff8
         id: check
         with:
           baseline: auto
@@ -39,8 +41,10 @@ jobs:
     permissions:
       deployments: read
       pull-requests: write
+      checks: write
       contents: read
     steps:
-      - uses: harlan-zw/unlighthouse/packages/github-action/comment@548b1ece382a678d56de42ee5222edcd90f18d6f
+      - uses: harlan-zw/unlighthouse/packages/github-action/comment@7122f8097a11643c0c54726eb9437fddf9e71ff8
         with:
+          check: 'true'
           report: ${{ needs.preview.outputs.report }}
